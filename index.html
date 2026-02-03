@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>MARKET GALAXY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f5f5f7;color:#222}
+
+/* HEADER */
+header{
+ background:#0d0d14;
+ padding:12px;
+ position:sticky;
+ top:0;
+ z-index:10;
+}
+header h1{color:#fff;font-size:18px;margin-bottom:8px}
+.search-box input{
+ width:100%;
+ padding:10px;
+ border-radius:6px;
+ border:none;
+ outline:none;
+}
+
+/* DASHBOARD */
+.dashboard{
+ display:flex;
+ gap:10px;
+ padding:12px;
+ background:#fff;
+ margin:12px;
+ border-radius:10px;
+ box-shadow:0 2px 6px rgba(0,0,0,.1);
+}
+.dash-item{
+ flex:1;
+ text-align:center;
+}
+.dash-item b{display:block;font-size:16px}
+.dash-item span{font-size:12px;color:#777}
+
+/* BANNER */
+.banner{margin:12px;border-radius:10px;overflow:hidden}
+.banner img{
+ width:100%;
+ height:140px;
+ object-fit:cover;
+}
+
+/* GRID */
+.menu-container{
+ padding:12px;
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+
+/* CARD */
+.menu-card{
+ background:#fff;
+ border-radius:10px;
+ overflow:hidden;
+ cursor:pointer;
+ box-shadow:0 2px 6px rgba(0,0,0,.1);
+ position:relative;
+}
+.menu-card img{
+ width:100%;
+ height:140px;
+ object-fit:cover;
+}
+.menu-info{padding:10px}
+.menu-title{font-size:14px;font-weight:bold}
+.menu-price{font-size:13px;color:#ff5722}
+
+/* BADGE */
+.badge{
+ position:absolute;
+ top:8px;
+ left:8px;
+ background:#ff5722;
+ color:#fff;
+ font-size:10px;
+ padding:3px 6px;
+ border-radius:4px;
+}
+.badge.new{background:#03a9f4}
+.badge.best{background:#e91e63}
+
+/* POPUP */
+.popup{
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.5);
+ display:none;
+ justify-content:center;
+ align-items:center;
+ z-index:99;
+}
+.popup.active{display:flex}
+.popup-box{
+ background:#fff;
+ width:90%;
+ max-width:350px;
+ border-radius:10px;
+ padding:15px;
+}
+.popup h2{font-size:16px;margin-bottom:10px}
+.popup ul{list-style:none;margin-bottom:12px}
+.popup ul li{font-size:14px;margin-bottom:4px}
+.buy-btn{
+ display:block;
+ background:#25D366;
+ color:#fff;
+ text-align:center;
+ padding:10px;
+ border-radius:6px;
+ text-decoration:none;
+ font-weight:bold;
+}
+.close-btn{
+ text-align:center;
+ margin-top:8px;
+ font-size:13px;
+ opacity:.7;
+ cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<!-- ================= AUDIO (TINGGAL GANTI LINK CATBOX) ================= -->
+
+<!-- SOUND KLIK PRODUK -->
+<audio id="clickSound" preload="auto">
+ <source src="https://files.catbox.moe/87afg0.mp3" type="audio/mpeg">
+</audio>
+
+<!-- LAGU BACKGROUND WEB -->
+<audio id="bgMusic" loop>
+ <source src="https://files.catbox.moe/qzsg0d.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ==================================================================== -->
+
+<header>
+ <h1>MARKET GALAXY</h1>
+ <div class="search-box">
+  <input id="search" placeholder="Cari produk atau harga..." onkeyup="filterMenu()">
+ </div>
+</header>
+
+<!-- DASHBOARD TOKO -->
+<div class="dashboard">
+ <div class="dash-item">
+  <b>5</b>
+  <span>Produk</span>
+ </div>
+ <div class="dash-item">
+  <b>Online</b>
+  <span>Status Toko</span>
+ </div>
+ <div class="dash-item">
+  <b>Fast</b>
+  <span>Respon</span>
+ </div>
+</div>
+
+<!-- BANNER -->
+<div class="banner">
+ <img src="https://files.catbox.moe/d0kjfx.jpg">
+</div>
+
+<!-- PRODUK -->
+<div class="menu-container" id="menuContainer"></div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+ <div class="popup-box">
+  <h2 id="popupTitle"></h2>
+  <ul id="popupList"></ul>
+  <a id="waLink" class="buy-btn" target="_blank">BELI VIA WHATSAPP</a>
+  <div class="close-btn" onclick="closePopup()">Tutup</div>
+ </div>
+</div>
+
+<script>
+// ====== EDIT PRODUK DI SINI ======
+const dataMenu=[
+{
+ title:"TRASHFLOCK PRO",
+ image:"https://files.catbox.moe/n6fr25.jpg",
+ badge:"best",
+ prices:["Member 1bulan - Rp15.000","Member Permanen - 30.000","Reseller 1bulan - 50.000","Reseller Permanen - 70.000","Owner Apk - 120.000"]
+},
+{
+ title:"XNX-S4SUKE V2",
+ image:"https://files.catbox.moe/nabnwm.jpg",
+ badge:"new",
+ prices:["Member 1bulan - Rp5.000","Permanen member- Rp10.000","Reseler 1bulan - 15.000","Reseler permanen - 20.000","Owner apk - 30.000"]
+},
+{
+ title:"APK HYPER LAST",
+ image:"https://files.catbox.moe/xjwr4o.jpg",
+ badge:"Termurah",
+ prices:["Member 1bulan - Rp15.000","Member Permanen - 25.000","Reseller 1bulan - 30.000","Reseller permanen - 35.000","Partner - 40","Mod - 45.000","Owner - 55.000"]
+},
+{
+ title:"X-GALAXY",
+ image:"https://files.catbox.moe/u0hfdn.jpg",
+ badge:"best",
+ prices:["Member 1bulan - Rp15.000","Member Permanen - 25.000","Reseller 1bulan - 30.000","Reseller permanen - 35.000","Partner - 40","Mod - 45.000","Owner - 55.000"]
+},
+{
+ title:"DARK VERSE",
+ image:"https://files.catbox.moe/j62w0d.jpg",
+ badge:"GACOR",
+ prices:["Member 1bulan - Rp50.000","Member permanen - 100.000","Reseller 1bulan - 120.000","Reseller permanen - 160.000","Owner - 200.000","HIGH ADMIN - 260.000"]
+}
+];
+// ================================
+
+const menuContainer=document.getElementById("menuContainer");
+const clickSound=document.getElementById("clickSound");
+const bgMusic=document.getElementById("bgMusic");
+
+dataMenu.forEach((m,i)=>{
+ let badge=m.badge?`<div class="badge ${m.badge}">${m.badge.toUpperCase()}</div>`:"";
+ menuContainer.innerHTML+=`
+ <div class="menu-card" onclick="openPopup(${i})">
+  ${badge}
+  <img src="${m.image}">
+  <div class="menu-info">
+   <div class="menu-title">${m.title}</div>
+   <div class="menu-price">${m.prices[0]}</div>
+  </div>
+ </div>`;
+});
+
+// PLAY MUSIC SETELAH USER INTERAKSI (AMAN DI HP)
+document.addEventListener("click",()=>{
+ if(bgMusic.paused){
+   bgMusic.volume=0.3;
+   bgMusic.play().catch(()=>{});
+ }
+},{once:true});
+
+function openPopup(i){
+ clickSound.currentTime=0;
+ clickSound.volume=0.6;
+ clickSound.play().catch(()=>{});
+
+ popup.classList.add("active");
+ popupTitle.innerText=dataMenu[i].title;
+ popupList.innerHTML="";
+ dataMenu[i].prices.forEach(p=>{
+  let li=document.createElement("li");
+  li.textContent=p;
+  popupList.appendChild(li);
+ });
+ let text=encodeURIComponent(`Halo min, saya mau buy ${dataMenu[i].title} yang ada di web tadi🙏`);
+ waLink.href=`https://wa.me/6283145688156?text=${text}`;
+}
+function closePopup(){popup.classList.remove("active")}
+
+function filterMenu(){
+ let q=search.value.toLowerCase();
+ document.querySelectorAll(".menu-card").forEach((c,i)=>{
+  let d=(dataMenu[i].title+" "+dataMenu[i].prices.join(" ")).toLowerCase();
+  c.style.display=d.includes(q)?"block":"none";
+ });
+}
+</script>
+
+</body>
+</html>
